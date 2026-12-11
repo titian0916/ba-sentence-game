@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#203b59" />
+  <title>把字句闖關王｜12人同步競賽</title>
+  <style>
+    :root {
+      --ink:#203247; --muted:#64758a; --paper:#f4f7fb; --card:#fff;
+      --blue:#315d86; --blue2:#e8f1fa; --orange:#f1a34a; --green:#23845d;
+      --red:#c34b4b; --line:#dce5ef; --shadow:0 12px 32px rgba(25,48,75,.09);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(160deg,#eaf1f8 0%,#f8fafc 45%,#f9f3e9 100%);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;min-height:100vh}
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer;border:0;border-radius:12px;padding:12px 17px;font-weight:800;transition:.15s transform,.15s opacity}
+    button:active{transform:scale(.98)} button:disabled{opacity:.45;cursor:not-allowed}
+    .primary{background:var(--blue);color:white}.secondary{background:var(--blue2);color:var(--blue)}
+    .warm{background:var(--orange);color:#40270d}.plain{background:#eef2f6;color:var(--ink)}
+    .danger{background:#fce8e8;color:#9f3434}
+    .wrap{width:min(1100px,94vw);margin:0 auto;padding:26px 0 52px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:22px}
+    .brand{display:flex;align-items:center;gap:14px}.logo{width:54px;height:54px;border-radius:17px;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:28px;box-shadow:var(--shadow)}
+    h1{font-size:clamp(23px,4vw,34px);line-height:1.15;margin:0 0 5px}.sub{color:var(--muted);font-size:14px}
+    .pill{background:#fff;border:1px solid var(--line);border-radius:99px;padding:8px 12px;color:var(--muted);font-size:13px;white-space:nowrap}
+    .panel{background:var(--card);border:1px solid rgba(210,222,235,.9);border-radius:22px;padding:clamp(18px,3vw,28px);box-shadow:var(--shadow);margin-bottom:18px}
+    .panel h2{font-size:21px;margin:0 0 8px}.hint{color:var(--muted);font-size:14px;line-height:1.65}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.field{display:flex;flex-direction:column;gap:7px;margin:14px 0}
+    label{font-weight:750;font-size:14px}input,select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 13px;background:#fbfdff;color:var(--ink);outline:none}
+    input:focus,select:focus,textarea:focus{border-color:#7098bd;box-shadow:0 0 0 3px #dceaf8}
+    textarea{min-height:140px;font-family:ui-monospace,monospace;font-size:12px;line-height:1.45}
+    .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.status{margin-top:12px;padding:11px 13px;border-radius:12px;background:#f2f6fa;color:var(--muted);font-size:13px;line-height:1.5}
+    .status.ok{background:#eaf7f0;color:#176544}.status.bad{background:#fff0ef;color:#963b37}
+    details{border:1px dashed #cbd8e5;border-radius:15px;padding:14px 16px;margin-top:15px;background:#fbfdff}summary{font-weight:800;cursor:pointer}
+    .step-list{padding-left:20px;color:var(--muted);font-size:14px;line-height:1.75}
+    .hidden{display:none!important}
+    .room-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .room-code{font-size:clamp(26px,5vw,40px);font-weight:950;letter-spacing:5px;color:var(--blue)}
+    .lobby-grid{display:grid;grid-template-columns:minmax(240px,.8fr) 1.2fr;gap:18px;margin-top:18px}
+    .qr-box{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f7f9fc;border:1px solid var(--line);border-radius:17px;padding:16px;text-align:center;min-height:240px}
+    #qrcode{background:#fff;padding:8px;border-radius:10px;min-height:180px;min-width:180px;display:grid;place-items:center}
+    #inviteUrl{font-size:11px;color:var(--muted);word-break:break-all;margin-top:9px}
+    .player-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}
+    .player-chip{padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fbfdff;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
+    .dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#31a36e;margin-right:6px}.dot.off{background:#aab5c2}
+    .game-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+    .progress-shell{height:9px;background:#e9eff5;border-radius:99px;overflow:hidden;margin:12px 0 20px}.progress-bar{height:100%;background:linear-gradient(90deg,#315d86,#70a3c9);width:0%;transition:width .2s}
+    .question-card{background:#f8fbff;border:1px solid #dbe7f2;border-radius:18px;padding:20px;margin:12px 0}
+    .category{display:inline-block;padding:5px 9px;border-radius:99px;background:#e8f1fa;color:var(--blue);font-size:12px;font-weight:850;margin-bottom:10px}
+    .prompt{font-size:clamp(19px,3vw,25px);font-weight:900;line-height:1.5;margin:0}
+    .answer-tray{min-height:62px;border:2px dashed #b9cbdd;background:#fff;border-radius:15px;padding:10px;display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:15px 0 12px}
+    .answer-tray.empty:before{content:"請依序點選下方詞語";color:#9aa9b8;font-size:14px;padding:5px}
+    .word{padding:10px 13px;border-radius:10px;background:#fff;border:1px solid #cfdae5;color:#203247;font-weight:800;box-shadow:0 2px 4px rgba(30,55,80,.05);font-size:16px}
+    .word.selected{background:#e7f1fb;border-color:#75a0c7;color:#244e75}.word:disabled{opacity:.42}
+    .token-bank{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
+    .punct{font-weight:900;font-size:21px;color:var(--blue);margin-left:-3px}
+    .feedback{min-height:28px;font-weight:800;font-size:14px;margin:8px 0}.feedback.good{color:var(--green)}.feedback.no{color:var(--red)}
+    .game-bottom{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}.leaderboard{background:#fbfcfe;border:1px solid var(--line);border-radius:17px;padding:16px}
+    .leaderboard h3{margin:0 0 11px;font-size:17px}.rank-row{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #edf1f5;font-size:13px}.rank-row:last-child{border:0}
+    .rank-num{font-weight:950;color:var(--blue)}.score{font-weight:900;font-variant-numeric:tabular-nums}
+    .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.stat{background:#f4f7fb;border-radius:13px;padding:13px;text-align:center}.stat strong{font-size:24px;display:block}.stat span{color:var(--muted);font-size:12px}
+    .result-title{text-align:center;font-size:27px;font-weight:950}.center{text-align:center}
+    .small{font-size:12px;color:var(--muted)}
+    footer{text-align:center;color:#8794a3;font-size:12px;margin-top:26px}
+    @media(max-width:760px){.grid2,.lobby-grid,.game-bottom{grid-template-columns:1fr}.player-list{grid-template-columns:1fr}.wrap{padding-top:17px}header{align-items:flex-start}.pill{display:none}.panel{border-radius:18px}.qr-box{min-height:0}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><div class="logo">把</div><div><h1>把字句闖關王</h1><div class="sub">12 人同步競賽・句子重組 × 語序偵探</div></div></div>
+    <div class="pill">華語語法互動練習</div>
+  </header>
+
+  <section id="home" class="panel">
+    <h2>進入遊戲教室</h2>
+    <p class="hint">老師建立房間後，學生掃描 QR Code 或輸入房間代碼加入。每人使用自己的手機作答，排行榜會即時更新。</p>
+    <div id="connectionStatus" class="status">正在檢查多人連線設定……</div>
+    <div class="grid2">
+      <div>
+        <div class="field"><label for="nickname">你的暱稱（最多 10 個字）</label><input id="nickname" maxlength="10" placeholder="例如：小美" autocomplete="nickname" /></div>
+        <button id="createBtn" class="primary" style="width:100%" disabled>＋ 老師建立新房間</button>
+        <div class="small" style="margin-top:8px">建立者會自動成為主持人。</div>
+      </div>
+      <div>
+        <div class="field"><label for="roomInput">輸入房間代碼</label><input id="roomInput" maxlength="6" placeholder="例如：A7K2PQ" style="text-transform:uppercase;letter-spacing:2px" /></div>
+        <button id="joinBtn" class="secondary" style="width:100%" disabled>加入比賽</button>
+        <div class="small" style="margin-top:8px">掃描 QR Code 進入時，代碼會自動帶入。</div>
+      </div>
+    </div>
+    <details>
+      <summary>第一次使用：設定免費多人連線（只需設定一次）</summary>
+      <ol class="step-list">
+        <li>到 <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">Firebase Console</a> 建立專案，新增一個「網頁 App」（圖示通常是 <b>&lt;/&gt;</b>）。</li>
+        <li>在「Authentication／驗證」→「Sign-in method／登入方式」啟用 <b>Anonymous／匿名</b> 登入。</li>
+        <li>在「Realtime Database／即時資料庫」建立資料庫，建議選擇亞洲區域。</li>
+        <li>將本資料夾內的 <b>firebase-rules.json</b> 內容貼到 Realtime Database 的「Rules／規則」並發布。</li>
+        <li>回到 Firebase 網頁 App 設定，複製 <b>firebaseConfig</b> 物件（整段貼上即可）。若裡面沒有 <b>databaseURL</b>，請從 Realtime Database 頁面複製資料庫網址並補上。</li>
+        <li>到 Authentication 的「Settings／設定」→「Authorized domains／已授權網域」，加入你 GitHub Pages 的網域（例如 <code>username.github.io</code>，不含 https 與路徑）。</li>
+      </ol>
+      <div class="field"><label for="firebaseConfig">Firebase 設定（可貼上 const firebaseConfig = {...}; 整段）</label><textarea id="firebaseConfig" placeholder='const firebaseConfig = {&#10;  apiKey: "...",&#10;  authDomain: "...",&#10;  databaseURL: "https://...firebasedatabase.app",&#10;  projectId: "...",&#10;  storageBucket: "...",&#10;  messagingSenderId: "...",&#10;  appId: "..."&#10;};'></textarea></div>
+      <button id="saveConfigBtn" class="warm">儲存設定並重新連線</button>
+      <p class="small">Firebase 的網頁設定值會放在網頁端，這是 Firebase 網頁 App 的一般設定方式；資料讀寫仍由資料庫安全規則控管。請勿在房間中輸入個人敏感資料。</p>
+    </details>
+  </section>
+
+  <section id="lobby" class="panel hidden">
+    <div class="room-top"><div><div class="hint">目前房間代碼</div><div id="roomCode" class="room-code">------</div></div><div><span id="hostTag" class="category">學生大廳</span><div class="hint" id="lobbyCount">0 / 12 位學生已加入</div></div></div>
+    <div class="lobby-grid">
+      <div class="qr-box"><div style="font-weight:900;margin-bottom:10px">掃描 QR Code 加入</div><div id="qrcode"></div><div id="inviteUrl"></div><button id="copyInviteBtn" class="secondary" style="margin-top:12px">複製邀請網址</button></div>
+      <div><h2 style="margin-top:2px">參賽名單</h2><p class="hint">請確認最多 12 位學生都已進入房間。老師只負責主持，不占學生名額。每位學生使用一台裝置。</p><div id="playerList" class="player-list"></div>
+        <div id="hostControls" class="hidden" style="margin-top:18px"><div class="field"><label for="modeSelect">選擇比賽模式</label><select id="modeSelect"><option value="reorder">第一關：句子重組（24 題）</option><option value="detect">第二關：語序偵探（10 題）</option></select></div><button id="startBtn" class="primary" style="width:100%">全員準備好了，開始比賽！</button><div class="small" style="margin-top:8px">按下開始後，所有學生的畫面會一起倒數 3 秒。老師是主持人，不占學生名額。</div></div>
+        <div id="studentWaiting" class="status">等待老師開始比賽……</div>
+        <div id="hostMonitor" class="hidden" style="margin-top:18px"><div class="status ok">比賽進行中。此頁是老師的控制台，學生作答與排行榜會即時更新。</div><div class="leaderboard"><h3>🏆 學生即時排行榜</h3><div id="monitorLeaderboard"></div></div><button id="restartBtn" class="primary" style="width:100%;margin-top:13px">主持人：回大廳並開啟下一局</button></div>
+      </div>
+    </div>
+    <div class="actions"><button id="leaveBtn" class="plain">離開房間</button></div>
+  </section>
+
+  <section id="game" class="panel hidden">
+    <div class="game-head"><div><div class="hint" id="modeLabel">句子重組</div><div style="font-size:19px;font-weight:950" id="questionCount">第 1 / 24 題</div></div><div style="text-align:right"><div class="pill" id="timer">本題 0 秒</div><div class="small" style="margin-top:5px">答對 +100 分，速度加分最高 35；答錯 −10 分</div></div></div>
+    <div class="progress-shell"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="question-card"><span class="category" id="questionCategory">肯定句</span><p class="prompt" id="questionPrompt">請把下列詞語排成正確句子。</p></div>
+    <div id="reorderArea">
+      <div class="hint">依照正確語序，點選下方詞語；選錯可以點上方詞語取消。</div>
+      <div id="answerTray" class="answer-tray empty"></div>
+      <div id="tokenBank" class="token-bank"></div>
+      <div class="punct" id="punctuation"></div>
+      <div class="actions"><button id="undoBtn" class="plain">↶ 復原</button><button id="clearBtn" class="plain">清空</button><button id="submitOrderBtn" class="primary">送出答案</button></div>
+    </div>
+    <div id="detectArea" class="hidden"><div class="hint">請選出語序正確、符合把字句語法的句子。</div><div id="choiceList" class="actions" style="display:grid;grid-template-columns:1fr;gap:10px;margin-top:15px"></div></div>
+    <div id="feedback" class="feedback" aria-live="polite"></div>
+    <div class="leaderboard" style="margin-top:14px"><h3>🏁 即時排行榜</h3><div id="liveLeaderboard"></div></div>
+  </section>
+
+  <section id="results" class="panel hidden">
+    <div class="result-title" id="resultTitle">闖關完成！</div><p id="resultSubtitle" class="hint center">你的成績已同步到排行榜。</p>
+    <div class="stat-grid"><div class="stat"><strong id="finalScore">0</strong><span>總分</span></div><div class="stat"><strong id="finalCorrect">0 / 24</strong><span>答對題數</span></div><div class="stat"><strong id="finalTime">0 秒</strong><span>累計作答時間</span></div></div>
+    <div class="leaderboard"><h3>🏆 即時排行榜</h3><div id="resultLeaderboard"></div></div>
+    <div id="studentResultNote" class="status center">已完成！可以留在此頁觀看其他同學的排名變化。</div>
+  </section>
+  <footer>把字句闖關王｜適合 12 人小組課堂使用｜請使用暱稱，不需註冊帳號</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+  import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+  import { getDatabase, ref, set, get, update, onValue, onDisconnect } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js';
+
+  const REORDER_QUESTIONS = [
+    {cat:'肯定句',parts:['我','把','書','放在','桌子上','了'],punct:'。'},
+    {cat:'肯定句',parts:['她','把','藥','吃完','了'],punct:'。'},
+    {cat:'肯定句',parts:['請','把','門','關上'],punct:'。'},
+    {cat:'肯定句',parts:['老師','把','作業','收走','了'],punct:'。'},
+    {cat:'肯定句',parts:['弟弟','把','牛奶','喝完','了'],punct:'。'},
+    {cat:'肯定句',parts:['我','已經','把','房間','打掃乾淨','了'],punct:'。'},
+    {cat:'肯定句',parts:['媽媽','把','晚餐','做好','了'],punct:'。'},
+    {cat:'肯定句',parts:['請','把','這些句子','寫下來'],punct:'。'},
+    {cat:'否定句',parts:['他','沒','把','書','賣掉'],punct:'。'},
+    {cat:'否定句',parts:['別','把','錢包','拿走'],punct:'。'},
+    {cat:'否定句',parts:['我','還沒','把','報告','寫完'],punct:'。'},
+    {cat:'否定句',parts:['不要','把','垃圾','丟在','地上'],punct:'。'},
+    {cat:'否定句',parts:['她','沒有','把','窗戶','打開'],punct:'。'},
+    {cat:'否定句',parts:['你','別','把','這件事','告訴','別人'],punct:'。'},
+    {cat:'否定句',parts:['弟弟','還沒','把','早餐','吃完'],punct:'。'},
+    {cat:'否定句',parts:['請','不要','把','手機','放在','桌上'],punct:'。'},
+    {cat:'疑問句',parts:['你','把','功課','寫完','了','沒有'],punct:'？'},
+    {cat:'疑問句',parts:['他','是不是','把','房子','賣掉','了'],punct:'？'},
+    {cat:'疑問句',parts:['你','把','鑰匙','放在','哪裡','了'],punct:'？'},
+    {cat:'疑問句',parts:['誰','把','我的','雨傘','拿走','了'],punct:'？'},
+    {cat:'疑問句',parts:['你','有沒有','把','門','鎖好'],punct:'？'},
+    {cat:'疑問句',parts:['她','把','蛋糕','吃完','了','嗎'],punct:'？'},
+    {cat:'疑問句',parts:['你','為什麼','把','燈','關掉','了'],punct:'？'},
+    {cat:'疑問句',parts:['你','把','資料','準備好','了','嗎'],punct:'？'}
+  ];
+
+  const DETECT_QUESTIONS = [
+    {cat:'肯定句',options:['我把書放在桌子上了。','我把在桌子上書放了。','我書把放在桌子上了。'],answer:0,why:'把字句常見語序：主語＋把＋受詞＋動作／結果或處所。'},
+    {cat:'否定句',options:['他沒把作業交出去。','他把沒作業交出去。','他把作業沒交出去。'],answer:0,why:'否定詞「沒」通常放在「把」前面：沒＋把＋受詞＋動作。'},
+    {cat:'祈使／否定句',options:['別把杯子打破。','把別杯子打破。','別杯子把打破。'],answer:0,why:'表示禁止時，可用「別／不要＋把＋受詞＋動作」。'},
+    {cat:'疑問句',options:['你把門關好了嗎？','你把好了門關嗎？','你門把關好了嗎？'],answer:0,why:'把＋受詞＋動作結果；疑問語氣詞「嗎」放在句末。'},
+    {cat:'疑問句',options:['她是不是把手機忘在家裡了？','她把是不是手機忘在家裡了？','她手機是不是把忘在家裡了？'],answer:0,why:'「是不是」放在主語後、把字結構前。'},
+    {cat:'肯定句',options:['請把名字寫在紙上。','請把寫在紙上名字。','請名字把寫在紙上。'],answer:0,why:'受詞「名字」放在「把」後面，動作「寫」接著出現。'},
+    {cat:'否定句',options:['我還沒把這本書看完。','我把還沒這本書看完。','我這本書還沒把看完。'],answer:0,why:'「還沒」是否定／未完成標記，放在「把」前。'},
+    {cat:'疑問句',options:['誰把窗戶打開了？','誰把打開了窗戶？','誰窗戶把打開了？'],answer:0,why:'疑問詞「誰」作主語，後面接把字句。'},
+    {cat:'肯定句',options:['我把照片傳給老師了。','我把傳給老師照片了。','我照片把傳給老師了。'],answer:0,why:'「照片」是受詞，放在「把」後；「傳給老師」是動作內容。'},
+    {cat:'否定句',options:['不要把這件事忘記。','把不要這件事忘記。','不要這件事把忘記。'],answer:0,why:'「不要」放在「把」前，構成否定祈使句。'}
+  ];
+
+  const $ = id => document.getElementById(id);
+  const panels = ['home','lobby','game','results'];
+  let app=null, auth=null, db=null, currentUser=null, currentFirebaseConfig=null, roomCode='', roomRef=null, playerRef=null;
+  let isHost=false, roomData=null, unsubscribeRoom=null, activeGameId=null, localProgress=0;
+  let selectedIndices=[], shuffledTokens=[], renderedQuestionKey='', roundStartedAt=0, roundElapsed=0;
+  let clockInterval=null, countdownInterval=null, submitting=false, localDone=false;
+  let currentQuestion=null, questionOrder=[], gameMode='reorder', totalQuestions=24;
+
+  function showPanel(name){panels.forEach(p=>$(p).classList.toggle('hidden',p!==name));}
+  function setStatus(message,type=''){const el=$('connectionStatus');el.textContent=message;el.className='status '+type;}
+  function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+  function safeText(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function nickname(){return $('nickname').value.trim().slice(0,10);}
+  function getConfig(){const raw=localStorage.getItem('baSentenceFirebaseConfig');return raw?JSON.parse(raw):null;}
+  function parseConfig(raw){
+    let s=raw.trim().replace(/^\s*(const|let|var)\s+firebaseConfig\s*=\s*/,'').replace(/;\s*$/,'');
+    s=s.replace(/\/\*[\s\S]*?\*\//g,'').replace(/^\s*\/\/.*$/gm,'');
+    s=s.replace(/([{,]\s*)([A-Za-z_$][\w$]*)\s*:/g,'$1"$2":');
+    return JSON.parse(s);
+  }
+  async function connectFirebase(config){
+    if(!config || !config.apiKey || !config.databaseURL || !config.projectId) throw new Error('設定內容缺少 apiKey、databaseURL 或 projectId。');
+    currentFirebaseConfig=config;
+    if(!app){app=initializeApp(config);auth=getAuth(app);db=getDatabase(app);}
+    if(!auth.currentUser) await signInAnonymously(auth);
+    currentUser=auth.currentUser;
+    $('createBtn').disabled=false;$('joinBtn').disabled=false;
+    setStatus('多人連線已就緒，可以建立房間或加入比賽。','ok');
+  }
+  async function boot(){
+    const params=new URLSearchParams(location.search);
+    $('roomInput').value=params.get('room')||'';
+    $('firebaseConfig').value=localStorage.getItem('baSentenceFirebaseConfigText')||'';
+    try{
+      let cfg=getConfig();
+      const shared=params.get('fb');
+      if(shared){cfg=JSON.parse(atob(shared));localStorage.setItem('baSentenceFirebaseConfig',JSON.stringify(cfg));}
+      if(cfg)await connectFirebase(cfg);else setStatus('尚未設定 Firebase。請展開「第一次使用」完成一次設定，才能讓 12 台手機即時同步。');
+    }catch(e){setStatus('Firebase 連線失敗：'+e.message,'bad');}
+  }
+
+  function makeRoomCode(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<6;i++)s+=chars[Math.floor(Math.random()*chars.length)];return s;}
+  async function createRoom(){
+    const name=nickname();if(!name){alert('請先輸入暱稱。');return;}
+    try{
+      $('createBtn').disabled=true;
+      let code=makeRoomCode();let exists=await get(ref(db,'rooms/'+code));while(exists.exists()){code=makeRoomCode();exists=await get(ref(db,'rooms/'+code));}
+      const base=ref(db,'rooms/'+code);
+      await set(base,{hostUid:currentUser.uid,hostName:name,createdAt:Date.now(),gameStarted:false,mode:'reorder',players:{}});
+      await enterRoom(code,name,true);
+    }catch(e){alert('建立房間失敗：'+e.message);}finally{$('createBtn').disabled=false;}
+  }
+  async function joinRoom(){
+    const name=nickname(),code=$('roomInput').value.trim().toUpperCase();
+    if(!name){alert('請先輸入暱稱。');return;}if(!/^[A-Z0-9]{6}$/.test(code)){alert('請輸入 6 碼房間代碼。');return;}
+    try{$('joinBtn').disabled=true;await enterRoom(code,name,false);}catch(e){alert('加入失敗：'+e.message);}finally{$('joinBtn').disabled=false;}
+  }
+  async function enterRoom(code,name,created){
+    const r=ref(db,'rooms/'+code);const snap=await get(r);if(!snap.exists())throw new Error('找不到這個房間，請確認代碼。');
+    const data=snap.val();const existing=data.players?.[currentUser.uid];
+    isHost=created||data.hostUid===currentUser.uid;
+    if(data.gameStarted && !existing && !isHost)throw new Error('比賽已經開始，暫時不能加入。');
+    const count=Object.values(data.players||{}).filter(p=>p&&p.online!==false).length;
+    if(!isHost && !existing && count>=12)throw new Error('房間已滿 12 位學生。');
+    roomCode=code;roomRef=r;playerRef=isHost?null:ref(db,`rooms/${code}/players/${currentUser.uid}`);
+    if(!isHost){
+      const playerData=(existing && data.gameStarted)
+        ? {...existing,name,online:true}
+        : {name,online:true,joinedAt:existing?.joinedAt||Date.now(),score:0,correct:0,wrong:0,progress:0,done:false,elapsedMs:0};
+      await set(playerRef,playerData);
+      await onDisconnect(playerRef).update({online:false});
+    }
+    if(unsubscribeRoom)unsubscribeRoom();
+    unsubscribeRoom=onValue(roomRef,s=>{roomData=s.val();if(roomData)handleRoomUpdate();});
+    const url=new URL(location.href);url.searchParams.set('room',code);history.replaceState({},'',url);
+    showPanel('lobby');$('roomCode').textContent=code;$('hostTag').textContent=isHost?`老師主持：${name}`:'學生參賽';
+    renderInvite();
+  }
+  function renderInvite(){
+    const url=new URL(location.href);url.searchParams.set('room',roomCode);
+    // 將 Firebase 公開網頁設定附在邀請網址，學生掃碼時可在自己的手機自動連線。
+    if(currentFirebaseConfig)url.searchParams.set('fb',btoa(JSON.stringify(currentFirebaseConfig)));
+    const link=url.toString();
+    $('inviteUrl').textContent=link;$('qrcode').innerHTML='';
+    if(window.QRCode){new QRCode($('qrcode'),{text:link,width:220,height:220,colorDark:'#203b59',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.L});}
+    else $('qrcode').textContent='QR Code 載入失敗，請複製邀請網址。';
+  }
+  function renderPlayerList(){
+    const players=Object.entries(roomData?.players||{}).map(([uid,p])=>({uid,...p}));
+    $('lobbyCount').textContent=`${players.filter(p=>p.online!==false).length} / 12 位學生已加入`;
+    $('playerList').innerHTML=players.sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0)).map(p=>`<div class="player-chip"><span><i class="dot ${p.online===false?'off':''}"></i>${safeText(p.name||'學生')}</span><span class="small">${p.online===false?'離線':'已加入'}</span></div>`).join('')||'<div class="hint">目前還沒有人加入。</div>';
+    $('hostControls').classList.toggle('hidden',!isHost||roomData.gameStarted);
+    $('studentWaiting').classList.toggle('hidden',isHost||roomData.gameStarted);
+    $('hostMonitor').classList.toggle('hidden',!isHost||!roomData.gameStarted);
+    if(isHost)$('startBtn').disabled=players.filter(p=>p.online!==false).length<1;
+  }
+  function renderLeaderboard(targetId){
+    const players=Object.entries(roomData?.players||{}).map(([uid,p])=>({uid,...p}));
+    players.sort((a,b)=>(b.score||0)-(a.score||0)||(b.correct||0)-(a.correct||0)||(a.elapsedMs||0)-(b.elapsedMs||0));
+    $(targetId).innerHTML=players.map((p,i)=>`<div class="rank-row"><div class="rank-num">${['🥇','🥈','🥉'][i]||i+1}</div><div><b>${safeText(p.name||'學生')}</b><div class="small">${p.done?'已完成':`${p.progress||0} / ${totalQuestions} 題`}${p.online===false?'・離線':''}</div></div><div class="score">${p.score||0} 分</div></div>`).join('')||'<div class="hint">尚無成績。</div>';
+  }
+  function handleRoomUpdate(){
+    if(!roomData)return;
+    isHost=roomData.hostUid===currentUser.uid;
+    renderPlayerList();
+    if(roomData.gameStarted){
+      if(isHost && !roomData.players?.[currentUser.uid]){
+        activeGameId=roomData.gameId;
+        gameMode=roomData.mode||'reorder';
+        questionOrder=roomData.questionOrder||[];
+        totalQuestions=questionOrder.length||(gameMode==='reorder'?24:10);
+        showPanel('lobby');
+        $('hostMonitor').classList.remove('hidden');
+        renderLeaderboard('monitorLeaderboard');
+        return;
+      }
+      if(roomData.gameId!==activeGameId)beginGame(roomData);
+      else if(roomData.players?.[currentUser.uid]?.done && !localDone)finishLocal(roomData.players[currentUser.uid]);
+      renderLeaderboard('liveLeaderboard');
+      if(!$('results').classList.contains('hidden'))renderLeaderboard('resultLeaderboard');
+    }else{
+      if(activeGameId!==null){activeGameId=null;localDone=false;stopClocks();}
+      showPanel('lobby');
+      $('hostControls').classList.toggle('hidden',!isHost);
+      $('studentWaiting').classList.toggle('hidden',isHost);
+      $('hostMonitor').classList.add('hidden');
+    }
+  }
+  async function startGame(){
+    if(!isHost||!roomData)return;
+    const players=Object.keys(roomData.players||{});if(players.length===0)return;
+    const mode=$('modeSelect').value;const total=mode==='reorder'?REORDER_QUESTIONS.length:DETECT_QUESTIONS.length;
+    const order=shuffle(Array.from({length:total},(_,i)=>i));const gameId=String(Date.now())+'-'+Math.random().toString(36).slice(2,7);
+    const updates={gameStarted:true,mode,gameId,startAt:Date.now()+4000,questionOrder:order};
+    for(const uid of players){updates[`players/${uid}/score`]=0;updates[`players/${uid}/correct`]=0;updates[`players/${uid}/wrong`]=0;updates[`players/${uid}/progress`]=0;updates[`players/${uid}/done`]=false;updates[`players/${uid}/elapsedMs`]=0;}
+    try{await update(roomRef,updates);}catch(e){alert('開始比賽失敗：'+e.message);}
+  }
+  function beginGame(data){
+    activeGameId=data.gameId;localDone=false;localProgress=data.players?.[currentUser.uid]?.progress||0;
+    gameMode=data.mode||'reorder';questionOrder=data.questionOrder||[];totalQuestions=questionOrder.length|| (gameMode==='reorder'?24:10);
+    renderedQuestionKey='';selectedIndices=[];roundElapsed=0;roundStartedAt=0;
+    $('modeLabel').textContent=gameMode==='reorder'?'第一關：句子重組':'第二關：語序偵探';
+    showPanel('game');
+    stopClocks();
+    countdownInterval=setInterval(()=>{
+      const remain=(data.startAt||Date.now())-Date.now();
+      if(remain>0){$('questionPrompt').textContent=`準備好了嗎？${Math.ceil(remain/1000)} 秒後開始！`; $('questionCategory').textContent='準備';}
+      else{clearInterval(countdownInterval);countdownInterval=null;roundStartedAt=Date.now();renderQuestion(true);startClock();}
+    },150);
+  }
+  function stopClocks(){if(clockInterval)clearInterval(clockInterval);if(countdownInterval)clearInterval(countdownInterval);clockInterval=null;countdownInterval=null;}
+  function startClock(){if(clockInterval)clearInterval(clockInterval);clockInterval=setInterval(()=>{if(roundStartedAt){const secs=Math.floor((Date.now()-roundStartedAt)/1000);$('timer').textContent=`本題 ${secs} 秒`; }},500);}
+  function getQuestion(){const ix=questionOrder[localProgress];return gameMode==='reorder'?REORDER_QUESTIONS[ix]:DETECT_QUESTIONS[ix];}
+  function renderQuestion(force=false){
+    if(localProgress>=totalQuestions){completeGame();return;}
+    const key=activeGameId+':'+localProgress;if(!force&&renderedQuestionKey===key)return;
+    renderedQuestionKey=key;selectedIndices=[];submitting=false;currentQuestion=getQuestion();
+    $('questionCount').textContent=`第 ${localProgress+1} / ${totalQuestions} 題`;$('progressBar').style.width=`${(localProgress/totalQuestions)*100}%`;
+    $('questionCategory').textContent=currentQuestion.cat;$('feedback').textContent='';$('feedback').className='feedback';
+    if(gameMode==='reorder'){
+      $('questionPrompt').textContent='請將下列詞語重新排列，組成正確的把字句。';
+      $('reorderArea').classList.remove('hidden');$('detectArea').classList.add('hidden');
+      $('punctuation').textContent=currentQuestion.punct;
+      shuffledTokens=shuffle(currentQuestion.parts.map((text,index)=>({text,index})));
+      renderTokens();renderAnswerTray();
+    }else{
+      $('questionPrompt').textContent='請選出語序正確、符合把字句語法的句子。';
+      $('reorderArea').classList.add('hidden');$('detectArea').classList.remove('hidden');
+      $('choiceList').innerHTML=currentQuestion.options.map((s,i)=>`<button class="secondary" data-choice="${i}" style="text-align:left;line-height:1.5">${String.fromCharCode(65+i)}. ${safeText(s)}</button>`).join('');
+      $('choiceList').querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>submitChoice(Number(btn.dataset.choice))));
+    }
+    if(!roundStartedAt)roundStartedAt=Date.now();
+    $('timer').textContent='本題 0 秒';
+  }
+  function renderTokens(){
+    const used=new Set(selectedIndices);
+    $('tokenBank').innerHTML=shuffledTokens.map(t=>`<button class="word" data-token="${t.index}" ${used.has(t.index)?'disabled':''}>${safeText(t.text)}</button>`).join('');
+    $('tokenBank').querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{if(submitting)return;selectedIndices.push(Number(btn.dataset.token));renderTokens();renderAnswerTray();}));
+  }
+  function renderAnswerTray(){
+    const tray=$('answerTray');tray.classList.toggle('empty',selectedIndices.length===0);
+    tray.innerHTML=selectedIndices.map((idx,pos)=>`<button class="word selected" data-selected="${pos}">${safeText(currentQuestion.parts[idx])}</button>`).join('');
+    tray.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{if(submitting)return;selectedIndices.splice(Number(btn.dataset.selected),1);renderTokens();renderAnswerTray();}));
+  }
+  function elapsedThisQuestion(){return Math.max(0,Date.now()-(roundStartedAt||Date.now()));}
+  function speedBonus(ms){return Math.max(0,Math.min(35,35-Math.floor(ms/2500)));}
+  async function wrongAnswer(message){
+    if(submitting)return;submitting=true;
+    try{
+      const me=roomData.players[currentUser.uid]||{};const score=Math.max(0,(me.score||0)-10);const wrong=(me.wrong||0)+1;
+      await update(playerRef,{score,wrong});$('feedback').textContent=message+'（本次扣 10 分，再試一次！）';$('feedback').className='feedback no';
+    }catch(e){alert('成績同步失敗：'+e.message);}finally{submitting=false;}
+  }
+  async function correctAnswer(explanation=''){
+    if(submitting)return;submitting=true;
+    const ms=elapsedThisQuestion();const bonus=speedBonus(ms);const me=roomData.players[currentUser.uid]||{};
+    const score=(me.score||0)+100+bonus;const correct=(me.correct||0)+1;const elapsedMs=(me.elapsedMs||0)+ms;const next=localProgress+1;const done=next>=totalQuestions;
+    localProgress=next;roundStartedAt=0;
+    try{
+      await update(playerRef,{score,correct,elapsedMs,progress:next,done});
+      if(explanation){$('feedback').textContent='答對！'+explanation;$('feedback').className='feedback good';}
+      else{$('feedback').textContent=`答對！+${100+bonus} 分`;$('feedback').className='feedback good';}
+      if(done){completeGame({...me,score,correct,elapsedMs,progress:next,done:true});}
+      else{setTimeout(()=>{renderQuestion(true);},650);}
+    }catch(e){submitting=false;alert('成績同步失敗，請確認網路連線：'+e.message);}
+  }
+  async function submitOrder(){
+    if(submitting)return;
+    if(selectedIndices.length!==currentQuestion.parts.length){$('feedback').textContent='還有詞語未選完，請完成整句。';$('feedback').className='feedback no';return;}
+    const ok=selectedIndices.every((v,i)=>v===i);
+    if(ok)await correctAnswer();else await wrongAnswer('語序還不正確');
+  }
+  async function submitChoice(choice){
+    if(submitting)return;
+    if(choice===currentQuestion.answer)await correctAnswer(currentQuestion.why);
+    else await wrongAnswer('這個句子的語序不正確');
+  }
+  function completeGame(finalData=null){
+    if(localDone)return;localDone=true;stopClocks();
+    const me=finalData||roomData.players?.[currentUser.uid]||{};
+    finishLocal({...me,done:true,progress:totalQuestions});
+    if(playerRef)update(playerRef,{done:true,progress:totalQuestions}).catch(()=>{});
+  }
+  function finishLocal(me){
+    localDone=true;stopClocks();showPanel('results');
+    $('resultTitle').textContent='🎉 闖關完成！';$('resultSubtitle').textContent=`${me.name||nickname()}，你的成績已同步到排行榜。`;
+    $('finalScore').textContent=me.score||0;$('finalCorrect').textContent=`${me.correct||0} / ${totalQuestions}`;$('finalTime').textContent=`${Math.round((me.elapsedMs||0)/1000)} 秒`;
+    $('studentResultNote').classList.remove('hidden');
+    renderLeaderboard('resultLeaderboard');
+  }
+  async function restartGame(){
+    if(!isHost)return;
+    const updates={gameStarted:false,gameId:null,startAt:null,questionOrder:null};
+    for(const uid of Object.keys(roomData.players||{})){updates[`players/${uid}/done`]=false;updates[`players/${uid}/progress`]=0;updates[`players/${uid}/score`]=0;updates[`players/${uid}/correct`]=0;updates[`players/${uid}/wrong`]=0;updates[`players/${uid}/elapsedMs`]=0;}
+    await update(roomRef,updates);
+  }
+  async function leaveRoom(){
+    try{if(playerRef)await update(playerRef,{online:false});}catch{}
+    if(unsubscribeRoom)unsubscribeRoom();unsubscribeRoom=null;roomCode='';roomRef=null;playerRef=null;roomData=null;activeGameId=null;localDone=false;stopClocks();
+    const url=new URL(location.href);url.searchParams.delete('room');history.replaceState({},'',url);showPanel('home');
+  }
+
+  $('createBtn').addEventListener('click',createRoom);$('joinBtn').addEventListener('click',joinRoom);
+  $('startBtn').addEventListener('click',startGame);$('leaveBtn').addEventListener('click',leaveRoom);$('restartBtn').addEventListener('click',restartGame);
+  $('submitOrderBtn').addEventListener('click',submitOrder);
+  $('undoBtn').addEventListener('click',()=>{if(selectedIndices.length&&!submitting){selectedIndices.pop();renderTokens();renderAnswerTray();}});
+  $('clearBtn').addEventListener('click',()=>{if(!submitting){selectedIndices=[];renderTokens();renderAnswerTray();}});
+  $('copyInviteBtn').addEventListener('click',async()=>{const u=$('inviteUrl').textContent;try{await navigator.clipboard.writeText(u);$('copyInviteBtn').textContent='已複製！';setTimeout(()=>$('copyInviteBtn').textContent='複製邀請網址',1400);}catch{$('inviteUrl').select?.();alert('請長按或複製畫面上的邀請網址。');}});
+  $('saveConfigBtn').addEventListener('click',()=>{
+    try{const cfg=parseConfig($('firebaseConfig').value);localStorage.setItem('baSentenceFirebaseConfig',JSON.stringify(cfg));localStorage.setItem('baSentenceFirebaseConfigText',$('firebaseConfig').value);location.reload();}
+    catch(e){alert('設定格式讀取失敗，請確認已完整貼上 Firebase 提供的 firebaseConfig 物件。\n'+e.message);}
+  });
+  $('roomInput').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);});
+  boot();
+</script>
+</body>
+</html>
