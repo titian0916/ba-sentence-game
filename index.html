@@ -69,7 +69,7 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="brand"><div class="logo">把</div><div><h1>把字句闖關王</h1><div class="sub">12 人同步競賽・句子重組 × 語序偵探</div></div></div>
+    <div class="brand"><div class="logo">把</div><div><h1>把字句闖關王</h1><div class="sub">12 人逐題競賽・句子重組 × 語序偵探</div></div></div>
     <div class="pill">華語語法互動練習</div>
   </header>
 
@@ -112,14 +112,14 @@
       <div><h2 style="margin-top:2px">參賽名單</h2><p class="hint">請確認最多 12 位學生都已進入房間。老師只負責主持，不占學生名額。每位學生使用一台裝置。</p><div id="playerList" class="player-list"></div>
         <div id="hostControls" class="hidden" style="margin-top:18px"><div class="field"><label for="modeSelect">選擇比賽模式</label><select id="modeSelect"><option value="reorder">第一關：句子重組（24 題）</option><option value="detect">第二關：語序偵探（10 題）</option></select></div><button id="startBtn" class="primary" style="width:100%">全員準備好了，開始比賽！</button><div class="small" style="margin-top:8px">按下開始後，所有學生的畫面會一起倒數 3 秒。老師是主持人，不占學生名額。</div></div>
         <div id="studentWaiting" class="status">等待老師開始比賽……</div>
-        <div id="hostMonitor" class="hidden" style="margin-top:18px"><div class="status ok">比賽進行中。此頁是老師的控制台，學生作答與排行榜會即時更新。</div><div class="leaderboard"><h3>🏆 學生即時排行榜</h3><div id="monitorLeaderboard"></div></div><button id="restartBtn" class="primary" style="width:100%;margin-top:13px">主持人：回大廳並開啟下一局</button></div>
+        <div id="hostMonitor" class="hidden" style="margin-top:18px"><div class="status ok">比賽進行中。此頁是老師的控制台，學生作答與排行榜會即時更新。</div><div class="leaderboard"><h3>🏆 學生即時排行榜</h3><div id="monitorLeaderboard"></div></div><div id="roundInfo"></div><div class="actions"><button id="closeRound" class="primary">結束本題／公布答案</button><button id="nextRound" class="primary">下一題</button><button id="endMatch" class="secondary">結束整場比賽</button></div><button id="restartBtn" class="primary" style="width:100%;margin-top:13px">主持人：回大廳並開啟下一局</button></div>
       </div>
     </div>
     <div class="actions"><button id="leaveBtn" class="plain">離開房間</button></div>
   </section>
 
   <section id="game" class="panel hidden">
-    <div class="game-head"><div><div class="hint" id="modeLabel">句子重組</div><div style="font-size:19px;font-weight:950" id="questionCount">第 1 / 24 題</div></div><div style="text-align:right"><div class="pill" id="timer">本題 0 秒</div><div class="small" style="margin-top:5px">答對 +100 分，速度加分最高 35；答錯 −10 分</div></div></div>
+    <div class="game-head"><div><div class="hint" id="modeLabel">句子重組</div><div style="font-size:19px;font-weight:950" id="questionCount">第 1 / 24 題</div></div><div style="text-align:right"><div class="pill" id="timer">本題 0 秒</div><div class="small" style="margin-top:5px">答對後停止計時，等待老師公布排名</div></div></div>
     <div class="progress-shell"><div class="progress-bar" id="progressBar"></div></div>
     <div class="question-card"><span class="category" id="questionCategory">肯定句</span><p class="prompt" id="questionPrompt">請把下列詞語排成正確句子。</p></div>
     <div id="reorderArea">
@@ -130,7 +130,7 @@
       <div class="actions"><button id="undoBtn" class="plain">↶ 復原</button><button id="clearBtn" class="plain">清空</button><button id="submitOrderBtn" class="primary">送出答案</button></div>
     </div>
     <div id="detectArea" class="hidden"><div class="hint">請選出語序正確、符合把字句語法的句子。</div><div id="choiceList" class="actions" style="display:grid;grid-template-columns:1fr;gap:10px;margin-top:15px"></div></div>
-    <div id="feedback" class="feedback" aria-live="polite"></div>
+    <div id="roundResult" class="status hidden"></div><div id="feedback" class="feedback" aria-live="polite"></div>
     <div class="leaderboard" style="margin-top:14px"><h3>🏁 即時排行榜</h3><div id="liveLeaderboard"></div></div>
   </section>
 
@@ -147,7 +147,7 @@
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
   import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
-  import { getDatabase, ref, set, get, update, onValue, onDisconnect } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js';
+  import { getDatabase, ref, set, get, update, onValue, onDisconnect, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js';
 
   const REORDER_QUESTIONS = [
     {cat:'肯定句',parts:['我','把','書','放在','桌子上','了'],punct:'。'},
@@ -212,7 +212,7 @@
   async function connectFirebase(config){
     if(!config || !config.apiKey || !config.databaseURL || !config.projectId) throw new Error('設定內容缺少 apiKey、databaseURL 或 projectId。');
     currentFirebaseConfig=config;
-    if(!app){app=initializeApp(config);auth=getAuth(app);db=getDatabase(app);}
+    if(!app){app=initializeApp(config);auth=getAuth(app);db=getDatabase(app);onValue(ref(db,".info/serverTimeOffset"),s=>{serverOffset=s.val()||0;});}
     if(!auth.currentUser) await signInAnonymously(auth);
     currentUser=auth.currentUser;
     $('createBtn').disabled=false;$('joinBtn').disabled=false;
@@ -265,7 +265,7 @@
     unsubscribeRoom=onValue(roomRef,s=>{roomData=s.val();if(roomData)handleRoomUpdate();});
     const url=new URL(location.href);url.searchParams.set('room',code);history.replaceState({},'',url);
     showPanel('lobby');$('roomCode').textContent=code;$('hostTag').textContent=isHost?`老師主持：${name}`:'學生參賽';
-    renderInvite();
+    document.querySelector(".qr-box").classList.toggle("hidden",!isHost); renderInvite();
   }
   function renderInvite(){
     const url=new URL(location.href);url.searchParams.set('room',roomCode);
@@ -290,7 +290,7 @@
     players.sort((a,b)=>(b.score||0)-(a.score||0)||(b.correct||0)-(a.correct||0)||(a.elapsedMs||0)-(b.elapsedMs||0));
     $(targetId).innerHTML=players.map((p,i)=>`<div class="rank-row"><div class="rank-num">${['🥇','🥈','🥉'][i]||i+1}</div><div><b>${safeText(p.name||'學生')}</b><div class="small">${p.done?'已完成':`${p.progress||0} / ${totalQuestions} 題`}${p.online===false?'・離線':''}</div></div><div class="score">${p.score||0} 分</div></div>`).join('')||'<div class="hint">尚無成績。</div>';
   }
-  function handleRoomUpdate(){
+  function oldHandleRoomUpdate(){
     if(!roomData)return;
     isHost=roomData.hostUid===currentUser.uid;
     renderPlayerList();
@@ -317,7 +317,7 @@
       $('hostMonitor').classList.add('hidden');
     }
   }
-  async function startGame(){
+  async function oldStartGame(){
     if(!isHost||!roomData)return;
     const players=Object.keys(roomData.players||{});if(players.length===0)return;
     const mode=$('modeSelect').value;const total=mode==='reorder'?REORDER_QUESTIONS.length:DETECT_QUESTIONS.length;
@@ -339,7 +339,7 @@
       else{clearInterval(countdownInterval);countdownInterval=null;roundStartedAt=Date.now();renderQuestion(true);startClock();}
     },150);
   }
-  function stopClocks(){if(clockInterval)clearInterval(clockInterval);if(countdownInterval)clearInterval(countdownInterval);clockInterval=null;countdownInterval=null;}
+  function stopClocks(){clearInterval(roundTimer);if(clockInterval)clearInterval(clockInterval);if(countdownInterval)clearInterval(countdownInterval);clockInterval=null;countdownInterval=null;}
   function startClock(){if(clockInterval)clearInterval(clockInterval);clockInterval=setInterval(()=>{if(roundStartedAt){const secs=Math.floor((Date.now()-roundStartedAt)/1000);$('timer').textContent=`本題 ${secs} 秒`; }},500);}
   function getQuestion(){const ix=questionOrder[localProgress];return gameMode==='reorder'?REORDER_QUESTIONS[ix]:DETECT_QUESTIONS[ix];}
   function renderQuestion(force=false){
@@ -375,14 +375,14 @@
   }
   function elapsedThisQuestion(){return Math.max(0,Date.now()-(roundStartedAt||Date.now()));}
   function speedBonus(ms){return Math.max(0,Math.min(35,35-Math.floor(ms/2500)));}
-  async function wrongAnswer(message){
+  async function oldWrongAnswer(message){
     if(submitting)return;submitting=true;
     try{
       const me=roomData.players[currentUser.uid]||{};const score=Math.max(0,(me.score||0)-10);const wrong=(me.wrong||0)+1;
       await update(playerRef,{score,wrong});$('feedback').textContent=message+'（本次扣 10 分，再試一次！）';$('feedback').className='feedback no';
     }catch(e){alert('成績同步失敗：'+e.message);}finally{submitting=false;}
   }
-  async function correctAnswer(explanation=''){
+  async function oldCorrectAnswer(explanation=''){
     if(submitting)return;submitting=true;
     const ms=elapsedThisQuestion();const bonus=speedBonus(ms);const me=roomData.players[currentUser.uid]||{};
     const score=(me.score||0)+100+bonus;const correct=(me.correct||0)+1;const elapsedMs=(me.elapsedMs||0)+ms;const next=localProgress+1;const done=next>=totalQuestions;
@@ -396,7 +396,7 @@
     }catch(e){submitting=false;alert('成績同步失敗，請確認網路連線：'+e.message);}
   }
   async function submitOrder(){
-    if(submitting)return;
+    if(submitting||roomData.phase!=='play')return;
     if(selectedIndices.length!==currentQuestion.parts.length){$('feedback').textContent='還有詞語未選完，請完成整句。';$('feedback').className='feedback no';return;}
     const ok=selectedIndices.every((v,i)=>v===i);
     if(ok)await correctAnswer();else await wrongAnswer('語序還不正確');
@@ -430,6 +430,37 @@
     if(unsubscribeRoom)unsubscribeRoom();unsubscribeRoom=null;roomCode='';roomRef=null;playerRef=null;roomData=null;activeGameId=null;localDone=false;stopClocks();
     const url=new URL(location.href);url.searchParams.delete('room');history.replaceState({},'',url);showPanel('home');
   }
+
+
+  let serverOffset=0, roundKey='', roundTimer=null, pendingKey='';
+  const now=()=>Date.now()+serverOffset;
+  function questionAt(){return (roomData.mode==='detect'?DETECT_QUESTIONS:REORDER_QUESTIONS)[roomData.questionOrder[roomData.roundIndex]];}
+  function answerText(q){return q.parts?q.parts.join('')+q.punct:q.options[q.answer];}
+  function ranks(){return Object.values(roomData.players||{}).filter(p=>p.answers?.[roomData.roundIndex]?.gameId===roomData.gameId && Number.isFinite(p.answers[roomData.roundIndex].at)).map(p=>({...p,ms:Math.max(0,p.answers[roomData.roundIndex].at-roomData.startAt)})).sort((a,b)=>a.ms-b.ms);}
+  function rankHTML(){return ranks().map((p,i)=>`<div class="rank-row"><div class="rank-num">${i+1}</div><b>${safeText(p.name)}</b><div class="score">${(p.ms/1000).toFixed(3)} 秒</div></div>`).join('')||'尚無答對學生';}
+  function totalHTML(){return Object.values(roomData.players||{}).map(p=>{const a=Object.values(p.answers||{}).filter(a=>a.gameId===roomData.gameId);return {...p,n:a.length,ms:a.reduce((t,x)=>t+(x.ms||0),0)};}).sort((a,b)=>b.n-a.n||a.ms-b.ms).map((p,i)=>`<div class="rank-row"><div class="rank-num">${i+1}</div><b>${safeText(p.name)}</b><div>${p.n} 題・${(p.ms/1000).toFixed(3)} 秒</div></div>`).join('');}
+  async function startGame(){if(!isHost)return;const mode=$('modeSelect').value;const n=mode==='detect'?DETECT_QUESTIONS.length:REORDER_QUESTIONS.length;const u={gameStarted:true,mode,gameId:String(now()),questionOrder:shuffle(Array.from({length:n},(_,i)=>i)),roundIndex:0,phase:'play',startAt:now()+3000};for(const id of Object.keys(roomData.players||{}))u[`players/${id}/answers`]=null;await update(roomRef,u);}
+  function handleRoomUpdate(){
+    clearInterval(roundTimer);renderPlayerList();
+    if(!roomData.gameStarted){roundKey='';showPanel('lobby');return;}
+    const q=questionAt();if(!q)return;
+    const phase=roomData.phase, idx=roomData.roundIndex, key=roomData.gameId+':'+idx;
+    const answer=answerText(q), why=q.why||(q.cat==='否定句'?'否定詞放在「把」之前。':q.cat==='疑問句'?'注意疑問詞的位置及句末語氣。':'主語＋把＋受詞＋動作及結果／處所。');
+    if(isHost){showPanel('lobby');$('hostMonitor').classList.remove('hidden');$('roundInfo').innerHTML=`<h3>第 ${idx+1} / ${roomData.questionOrder.length} 題 · ${ranks().length} 人答對</h3>`+(phase!=='play'?`<p><b>${safeText(answer)}</b></p><p>${safeText(why)}</p>`:'');$('monitorLeaderboard').innerHTML=phase==='end'?totalHTML():rankHTML();$('closeRound').disabled=phase!=='play';$('nextRound').disabled=phase!=='review'||idx+1>=roomData.questionOrder.length;$('endMatch').disabled=phase==='end';$('restartBtn').disabled=phase!=='end';return;}
+    showPanel('game');gameMode=roomData.mode;questionOrder=roomData.questionOrder;totalQuestions=questionOrder.length;localProgress=idx;activeGameId=roomData.gameId;
+    const tick=()=>{const elapsed=now()-roomData.startAt;const done=roomData.players?.[currentUser.uid]?.answers?.[idx];const locked=phase!=='play'||!!done||elapsed<0||pendingKey===key;
+      if(roundKey!==key&&elapsed>=0&&phase==='play'&&!done){roundKey=key;renderQuestion(true);if(gameMode==='detect'){const list=$('choiceList');shuffle([...list.children]).forEach(b=>list.appendChild(b));}}
+      $('reorderArea').classList.toggle('hidden',locked||gameMode!=='reorder');$('detectArea').classList.toggle('hidden',locked||gameMode!=='detect');$('questionCount').textContent=`第 ${idx+1} / ${totalQuestions} 題`;
+      $('timer').textContent=done?`${(Math.max(0,done.at-roomData.startAt)/1000).toFixed(3)} 秒`:elapsed<0?`倒數 ${Math.ceil(-elapsed/1000)} 秒`:phase==='play'?`${(elapsed/1000).toFixed(1)} 秒`:'本題結束';
+      $('roundResult').classList.toggle('hidden',!locked);$('roundResult').textContent=phase==='end'?'比賽結束':phase==='review'?answer+' '+why:done?'答對了！等待老師公布答案。':elapsed<0?'準備開始！':'正在同步答案…';
+      $('liveLeaderboard').innerHTML=phase==='end'?totalHTML():phase==='review'?rankHTML():'等待老師公布本題排名';
+    };tick();roundTimer=setInterval(tick,100);
+  }
+  async function correctAnswer(){const key=roomData.gameId+':'+roomData.roundIndex;if(pendingKey===key||roomData.phase!=='play'||now()<roomData.startAt)return;pendingKey=key;submitting=true;try{await update(playerRef,{[`answers/${roomData.roundIndex}`]:{gameId:roomData.gameId,at:serverTimestamp(),ms:Math.max(0,now()-roomData.startAt)}});}catch(e){alert(e.message);}finally{pendingKey='';submitting=false;}}
+  async function wrongAnswer(message){$('feedback').textContent=message+'，再試一次！計時繼續。';$('feedback').className='feedback no';}
+  $('closeRound').onclick=()=>update(roomRef,{phase:'review'});
+  $('nextRound').onclick=()=>update(roomRef,{phase:'play',roundIndex:roomData.roundIndex+1,startAt:now()+3000});
+  $('endMatch').onclick=()=>update(roomRef,{phase:'end'});
 
   $('createBtn').addEventListener('click',createRoom);$('joinBtn').addEventListener('click',joinRoom);
   $('startBtn').addEventListener('click',startGame);$('leaveBtn').addEventListener('click',leaveRoom);$('restartBtn').addEventListener('click',restartGame);
